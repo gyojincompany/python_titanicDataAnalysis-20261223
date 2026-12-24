@@ -58,6 +58,42 @@ plt.show()
 sns.catplot(x = "pclass", y = "survived", hue = "sex", data=titanic, kind="point")
 plt.show()
 
+# 나이를 등급으로 나누는 함수 -> 0~7 등급 (ex) 1~10살->0, 11~20->1,..70세 이상 7등
+def category_age(age):
+    if age<10: # 10세 미만
+        return 0
+    elif age<20: # 10대
+        return 1
+    elif age<30: # 20대
+        return 2
+    elif age<40: # 30대
+        return 3
+    elif age<50: # 40대
+        return 4
+    elif age<60: # 50대
+        return 5
+    elif age<70: # 60대
+        return 6
+    else: # 70세 이상
+        return 7
 
+titanic["age2"] = titanic["age"].apply(category_age)
+# titanic 데이터에 age2라는 새로운 열을 생성
+# ->기존의 age 열의 값들을 category_age 함수에 넣어서 등급으로 환산
+titanic["sex"] = titanic["sex"].map({"male":1, "female":0})
+# 성별 male->1, female->0으로 변환
+titanic["family"] = titanic["sibsp"] + titanic["parch"] + 1
+# 형제, 자매, 배우자 + 부모, 자식 + 본인 1
+print(titanic.head())
+
+heatmap_data = titanic[['survived','sex','age2','family','pclass','fare']]
+
+print(heatmap_data.corr())
+
+colormap = plt.cm.RdBu
+
+sns.heatmap(heatmap_data.corr(), annot=True, cmap=colormap, vmin=0, vmax=1,
+linecolor="white", square=True, linewidths=0.1, annot_kws={"size":10})
+plt.show()
 
 
